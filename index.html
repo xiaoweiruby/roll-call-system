@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 智能点名系统</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- SheetJS库用于Excel文件解析 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="background-decoration">
+        <div class="floating-emoji">🎓</div>
+        <div class="floating-emoji">📚</div>
+        <div class="floating-emoji">✨</div>
+        <div class="floating-emoji">🌟</div>
+        <div class="floating-emoji">🎉</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 标题区域 -->
+        <header class="header">
+            <h1 class="title">围巾哥萧尘 | 智能点名系统</h1>
+            <p class="subtitle">让点名变得更有趣！</p>
+        </header>
+
+        <!-- 主要布局区域 -->
+        <div class="main-layout">
+            <!-- 左侧：名单管理区域 -->
+            <aside class="left-panel">
+        <section class="student-management">
+            <div class="management-header">
+                <h2 class="section-title">
+                    <span class="title-icon">📋</span>
+                    学生名单管理
+                </h2>
+                <div class="management-actions">
+                    <button id="importBtn" class="action-btn import-btn">
+                        <span class="btn-icon">📁</span>
+                        导入名单
+                    </button>
+                    <button id="addStudentBtn" class="action-btn add-btn">
+                        <span class="btn-icon">➕</span>
+                        添加学生
+                    </button>
+                    <button id="clearAllBtn" class="action-btn clear-btn">
+                        <span class="btn-icon">🗑️</span>
+                        清空名单
+                    </button>
+                </div>
+            </div>
+
+            <!-- 文件导入区域 -->
+            <div id="importArea" class="import-area" style="display: none;">
+                <!-- 模板下载区域 -->
+                <div class="template-download">
+                    <div class="template-header">
+                        <span class="template-icon">📋</span>
+                        <span class="template-title">下载模板文件</span>
+                    </div>
+                    <div class="template-links">
+                        <button id="downloadCsvTemplate" class="template-btn csv-btn">
+                            <span class="btn-icon">📊</span>
+                            CSV模板
+                        </button>
+                        <button id="downloadTxtTemplate" class="template-btn txt-btn">
+                            <span class="btn-icon">📝</span>
+                            TXT模板
+                        </button>
+                    </div>
+                    <p class="template-hint">💡 下载模板文件，填写学生信息后再导入</p>
+                </div>
+                
+                <div class="import-zone" id="dropZone">
+                    <div class="import-icon">📄</div>
+                    <div class="import-text">
+                        <p>拖拽文件到此处或点击选择文件</p>
+                        <p class="import-hint">支持 .txt、.csv、.xlsx 和 .xls 格式</p>
+                    </div>
+                    <input type="file" id="fileInput" accept=".txt,.csv,.xlsx,.xls" style="display: none;">
+                </div>
+            </div>
+
+            <!-- 手动添加学生 -->
+            <div id="addStudentArea" class="add-student-area" style="display: none;">
+                <div class="input-group">
+                    <input type="text" id="studentNameInput" class="student-input" placeholder="请输入学生姓名">
+                    <button id="confirmAddBtn" class="confirm-btn">
+                        <span class="btn-icon">✅</span>
+                        确认添加
+                    </button>
+                </div>
+            </div>
+
+            <!-- 学生列表 -->
+            <div class="student-list-container">
+                <div id="studentList" class="student-list">
+                    <!-- 学生卡片将通过JavaScript动态生成 -->
+                </div>
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">👥</div>
+                    <div class="empty-text">
+                        <p>还没有学生名单</p>
+                        <p>请添加学生或导入名单文件</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+            </aside>
+
+            <!-- 中间：点名显示区域 -->
+            <main class="center-panel">
+                <section class="roll-call-display">
+                    <div class="name-container">
+                        <div id="currentName" class="current-name">准备开始点名</div>
+                        <div class="name-effects">
+                            <div class="glow-effect"></div>
+                            <div class="sparkle-effect"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- 右侧：控制面板 -->
+            <aside class="right-panel">
+                <section class="control-panel">
+                    <!-- 点名模式选择 -->
+                    <div class="mode-selection">
+                        <label class="mode-label">
+                            <span class="mode-icon">🎲</span>
+                            点名模式
+                        </label>
+                        <div class="mode-options">
+                            <label class="mode-option">
+                                <input type="radio" name="rollMode" value="random" checked>
+                                <span class="option-text">🔀 乱序点名</span>
+                            </label>
+                            <label class="mode-option">
+                                <input type="radio" name="rollMode" value="sequential">
+                                <span class="option-text">📋 正序点名</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="main-controls">
+                        <button id="startBtn" class="control-btn start-btn">
+                            <span class="btn-icon">▶️</span>
+                            <span class="btn-text">开始点名</span>
+                        </button>
+                        <button id="stopBtn" class="control-btn stop-btn" disabled>
+                            <span class="btn-icon">⏹️</span>
+                            <span class="btn-text">停止点名</span>
+                        </button>
+                        <button id="resetBtn" class="control-btn reset-btn">
+                            <span class="btn-icon">🔄</span>
+                            <span class="btn-text">重置</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 速度控制 -->
+                    <div class="speed-control">
+                        <label for="speedSlider" class="speed-label">
+                            <span class="speed-icon">⚡</span>
+                            点名速度
+                        </label>
+                        <div class="speed-slider-container">
+                            <span class="speed-min">慢</span>
+                            <input type="range" id="speedSlider" class="speed-slider" min="1" max="10" value="5">
+                            <span class="speed-max">快</span>
+                        </div>
+                        <div class="speed-display">速度: <span id="speedValue">5</span></div>
+                    </div>
+
+                    <!-- 统计信息 -->
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-icon">👥</span>
+                            <span class="stat-label">总人数:</span>
+                            <span id="totalCount" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">🎯</span>
+                            <span class="stat-label">已点名:</span>
+                            <span id="calledCount" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">⏳</span>
+                            <span class="stat-label">剩余:</span>
+                            <span id="remainingCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- 滚轮提示 -->
+        <div class="wheel-hint">
+            <span class="hint-icon">🖱️</span>
+            <span class="hint-text">使用鼠标滚轮可快速调节点名速度</span>
+        </div>
+
+        <!-- 赞赏二维码区域 -->
+        <div class="appreciation-section">
+            <div class="appreciation-container">
+                <div class="appreciation-header">
+                    <span class="appreciation-icon">☕</span>
+                    <h3 class="appreciation-title">喜欢这个工具？</h3>
+                </div>
+                <div class="appreciation-content">
+                    <p class="appreciation-text">如果这个点名系统对您有帮助，欢迎请我喝杯咖啡 ☕</p>
+                    <div class="qr-code-container">
+                        <img src="赞赏二维码.jpg" alt="赞赏二维码" class="qr-code-image">
+                        <p class="qr-code-hint">扫码支持开发者</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div id="resultModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎉 点名结果</h3>
+                <button id="closeModal" class="close-btn">✖️</button>
+            </div>
+            <div class="modal-body">
+                <div class="result-name" id="resultName"></div>
+                <div class="result-info">
+                    <p>恭喜被选中！</p>
+                    <p class="result-stats">这是第 <span id="resultCallCount"></span> 次被点名</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="continueBtn" class="modal-btn continue-btn">
+                    <span class="btn-icon">🔄</span>
+                    继续点名
+                </button>
+                <button id="finishBtn" class="modal-btn finish-btn">
+                    <span class="btn-icon">✅</span>
+                    结束点名
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
